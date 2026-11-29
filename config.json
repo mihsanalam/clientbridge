@@ -1,0 +1,13 @@
+{
+  "client_name": "TravelCo",
+  "dashboard_title": "TravelCo Weather Dashboard",
+  "units": "metric",
+  "refresh_interval": 300,
+  "cities": [
+    "London",
+    "Dhaka",
+    "New York",
+    "Tokyo",
+    "Singapore"
+  ]
+}
