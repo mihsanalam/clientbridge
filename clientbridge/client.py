@@ -26,6 +26,7 @@ class Weather:
     humidity: int
     description: str
     units: str
+    wind_speed: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -59,6 +60,7 @@ class ApiClient:
                 humidity=int(payload["main"]["humidity"]),
                 description=payload["weather"][0]["description"],
                 units=units,
+                wind_speed=float(payload.get("wind", {}).get("speed", 0.0)),
             )
         except (KeyError, IndexError, TypeError, ValueError) as exc:
             raise ApiClientError("Current weather response had an unexpected format") from exc
