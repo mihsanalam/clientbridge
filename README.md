@@ -16,7 +16,7 @@ OPENWEATHER_API_KEY=your_api_key_here
 
 The `.env` file is gitignored, so the key stays on your machine.
 
-Install the dependencies:
+Requires Python 3.10 or newer. Install the dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
