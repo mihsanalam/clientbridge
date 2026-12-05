@@ -1,6 +1,7 @@
 {
   "client_name": "TravelCo",
   "dashboard_title": "TravelCo Weather Dashboard",
+  "item_type": "weather",
   "units": "metric",
   "refresh_interval": 300,
   "cities": [
