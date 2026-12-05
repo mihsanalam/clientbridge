@@ -16,3 +16,11 @@ dist/
 
 # Local configuration and secrets
 .env
+
+# Runtime logs
+*.log
+app.log
+alerts.log
+
+# Local screenshots / demo assets
+screenshots/
