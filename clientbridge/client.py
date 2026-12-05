@@ -74,6 +74,7 @@ class ApiClient:
         rate_limit_pct: Optional[float] = None,
         outage_city: Optional[str] = None,
         outage_seconds: Optional[float] = None,
+        outage_start_seconds: Optional[float] = None,
         rng: Optional[random.Random] = None,
     ) -> None:
         if not api_key:
@@ -89,8 +90,11 @@ class ApiClient:
             outage_city = os.environ.get("CLIENTBRIDGE_OUTAGE_CITY")
         if outage_seconds is None:
             outage_seconds = _env_float("CLIENTBRIDGE_OUTAGE_SECONDS", 0.0)
+        if outage_start_seconds is None:
+            outage_start_seconds = _env_float("CLIENTBRIDGE_OUTAGE_START_SECONDS", 0.0)
         self.outage_city = outage_city.strip() if outage_city else None
-        self._outage_until = time.monotonic() + max(0.0, float(outage_seconds))
+        self._outage_start = time.monotonic() + max(0.0, float(outage_start_seconds))
+        self._outage_until = self._outage_start + max(0.0, float(outage_seconds))
 
         self._rng = rng if rng is not None else random.Random()
 
@@ -255,10 +259,12 @@ class ApiClient:
         return self.rate_limit_pct > 0 and self._rng.random() < self.rate_limit_pct
 
     def _in_simulated_outage(self, city: str) -> bool:
+        if self.outage_city is None:
+            return False
+        now = time.monotonic()
         return (
-            self.outage_city is not None
-            and city.strip().casefold() == self.outage_city.casefold()
-            and time.monotonic() < self._outage_until
+            city.strip().casefold() == self.outage_city.casefold()
+            and self._outage_start <= now < self._outage_until
         )
 
     def _sleep_backoff(

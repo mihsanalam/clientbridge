@@ -145,9 +145,14 @@ CLIENTBRIDGE_RATE_LIMIT_PCT=40 python -m streamlit run app.py
 # Make one city fail for a window (seconds from client start)
 CLIENTBRIDGE_OUTAGE_CITY=London CLIENTBRIDGE_OUTAGE_SECONDS=30 \
   python -m streamlit run app.py
+
+# Delay the outage so earlier fetches succeed and warm the cache first
+CLIENTBRIDGE_OUTAGE_CITY=London CLIENTBRIDGE_OUTAGE_START_SECONDS=20 \
+  CLIENTBRIDGE_OUTAGE_SECONDS=60 python -m streamlit run app.py
 ```
 
-Both simulators feed the normal retry path, so the log shows real retries.
+Both simulators feed the normal retry path, so the log shows real retries. The
+CLI (`python main.py ...`) also writes requests to `app.log`.
 
 ### Stale-data fallback
 
