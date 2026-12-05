@@ -74,6 +74,7 @@ The default `config.json` is:
 {
   "client_name": "TravelCo",
   "dashboard_title": "TravelCo Weather Dashboard",
+  "item_type": "weather",
   "units": "metric",
   "refresh_interval": 300,
   "cities": [
@@ -88,6 +89,8 @@ The default `config.json` is:
 
 To add a city, append its name to `cities`. To remove a city, delete it from the list. Save `config.json` and refresh or rerun the dashboard; no Python code change is needed.
 
+Validation rejects unknown keys (catches typos), unsupported `item_type` values, duplicate city names (case-insensitive), out-of-range `refresh_interval` (30-86400 seconds), and more than 20 cities.
+
 Supported units are:
 
 - `metric`: Celsius and metres per second
@@ -99,6 +102,79 @@ Supported units are:
 ### Error handling
 
 Invalid configuration values produce a clear configuration error. Weather requests for each city run independently, so an invalid city shows an inline error while valid cities continue to display normally. API keys, invalid city responses, and network failures are reported to the user rather than hidden.
+
+## Week 3: Resilience and observability
+
+Week 3 makes the integration supportable in production: rate limits, partial
+outages, malformed configs, and after-the-fact debugging.
+
+### Structured logging
+
+Every request is written to `app.log` as one JSON object per line (rotated at
+1 MB, three backups). The dashboard and CLI share the same format.
+
+| Field | Meaning |
+| --- | --- |
+| `ts` | UTC timestamp (ISO 8601) |
+| `level` | `INFO`, `WARNING`, `ERROR` |
+| `event` | `request`, `retry`, `request_failed`, `reachability`, `dashboard_refresh`, `config_error` |
+| `city` | Configured item |
+| `endpoint` | `weather` or `forecast` |
+| `attempt` | Attempt number for that request |
+| `duration_ms` | Attempt duration |
+| `status_code` | HTTP status when available |
+| `outcome` | `success`, `rate_limited`, `outage`, `server_error`, `network_error`, `invalid_json`, `error` |
+| `detail` | Error text or retry delay |
+
+Successful attempts log at `INFO`; retries at `WARNING`; final failures at
+`ERROR`, so `grep '"level": "ERROR"' app.log` surfaces real problems. The log
+file is gitignored.
+
+### Retries and backoff
+
+Failed requests are retried twice with exponential backoff and jitter
+(0.5s, then 1s, capped at 30s) and honor `Retry-After`. Network errors, HTTP 429,
+and 5xx responses are retried; other 4xx responses fail immediately.
+
+### Failure simulation
+
+```bash
+# Fake 429 responses for a percentage of attempts (0-100)
+CLIENTBRIDGE_RATE_LIMIT_PCT=40 python -m streamlit run app.py
+
+# Make one city fail for a window (seconds from client start)
+CLIENTBRIDGE_OUTAGE_CITY=London CLIENTBRIDGE_OUTAGE_SECONDS=30 \
+  python -m streamlit run app.py
+```
+
+Both simulators feed the normal retry path, so the log shows real retries.
+
+### Stale-data fallback
+
+If a city fails after retries, the dashboard keeps its last good row, marks the
+row as `Stale`, and shows a warning with the cached timestamp and latest error.
+If there is no cached row yet, the city shows an inline error. One failing city
+never stops the others, and unexpected per-city exceptions are isolated too.
+
+### Diagnostics view
+
+The dashboard has a `Diagnostics` tab that reads `app.log` and shows:
+
+- API reachability (on demand)
+- last successful fetch and last error per configured city
+- attempt/error counts per city
+- the most recent failed requests
+
+### Config validation
+
+Beyond the Week 2 checks, validation now rejects unknown keys, unsupported
+`item_type` values, duplicate city names regardless of case, out-of-range
+`refresh_interval`, and oversized city lists, each with a specific message.
+
+### Support investigations
+
+`docs/support_tickets.md` contains three fictional support tickets with
+root-cause notes derived only from `app.log`, using the fields above.
 
 ## Test
 
