@@ -6,7 +6,7 @@ import sys
 
 from dotenv import load_dotenv
 
-from clientbridge import ApiClient, ApiClientError
+from clientbridge import ApiClient, ApiClientError, configure_logging
 
 UNIT_SYMBOLS = {"metric": "C", "imperial": "F", "standard": "K"}
 
@@ -34,6 +34,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     load_dotenv()
+    configure_logging()
     api_key = os.environ.get("OPENWEATHER_API_KEY")
     if not api_key:
         print("Error: set OPENWEATHER_API_KEY in .env or the environment.", file=sys.stderr)
