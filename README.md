@@ -2,6 +2,19 @@
 
 A small Python wrapper around OpenWeatherMap's current weather and forecast endpoints, used by a config-driven TravelCo weather dashboard.
 
+## Documentation
+
+| Document | Purpose |
+| --- | --- |
+| [SETUP.md](SETUP.md) | Get the dashboard running from a clean machine, step by step |
+| [RUNBOOK.md](RUNBOOK.md) | Common issues, symptoms, causes, and fixes |
+| [CHANGELOG.md](CHANGELOG.md) | What changed, plus **known limitations** |
+| [docs/client_summary.md](docs/client_summary.md) | One-page, non-technical overview for stakeholders |
+| [docs/demo_script.md](docs/demo_script.md) | Timed 2-3 minute demo, including a simulated failure |
+| [docs/support_tickets.md](docs/support_tickets.md) | Example investigations using `app.log` |
+
+If you only want to run the dashboard, start with [SETUP.md](SETUP.md).
+
 ## Week 1: API wrapper and CLI
 
 Get a free API key from openweathermap.org/api. Copy the example environment file and add your key:
@@ -180,6 +193,23 @@ Beyond the Week 2 checks, validation now rejects unknown keys, unsupported
 
 `docs/support_tickets.md` contains three fictional support tickets with
 root-cause notes derived only from `app.log`, using the fields above.
+
+## Week 4: Documentation and client handoff
+
+Week 4 packages the integration so someone else can run and operate it without
+the original author:
+
+- `SETUP.md` is a numbered, clean-machine guide for a junior engineer or
+  non-engineer, with Windows PowerShell and macOS/Linux commands.
+- `RUNBOOK.md` covers six realistic issues (rate limits, one city down, bad
+  config, stale data, dashboard won't start, rejected key) each with symptoms,
+  likely cause, and fix steps.
+- `CHANGELOG.md` records the history and an explicit "Known limitations" list.
+- `docs/client_summary.md` explains the tool to a non-technical stakeholder.
+- `docs/demo_script.md` is a timed walkthrough including a simulated failure and
+  live diagnosis.
+- `docs/walkthrough_notes.md` records a first-time-user setup walkthrough and the
+  gaps it found and fixed.
 
 ## Test
 
